@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyCast | Weather Dashboard</title>
+    <style>
+        :root { --primary: #4a90e2; --dark: #333; --light: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--light); display: flex; justify-content: center; padding-top: 50px; }
+        .card { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        input { width: 70%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; outline: none; }
+        button { padding: 10px 15px; background: var(--primary); color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .weather-info { margin-top: 25px; display: none; }
+        .temp { font-size: 3rem; font-weight: bold; color: var(--dark); margin: 10px 0; }
+        .city { font-size: 1.5rem; color: #666; text-transform: capitalize; }
+        .desc { color: var(--primary); font-weight: 500; text-transform: capitalize; }
+        .error { color: #e74c3c; margin-top: 15px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>SkyCast</h2>
+    <div class="search-box">
+        <input type="text" id="cityInput" placeholder="Enter city name...">
+        <button id="searchBtn">Go</button>
+    </div>
+    
+    <p id="errorMsg" class="error">City not found. Try again!</p>
+
+    <div id="weatherDisplay" class="weather-info">
+        <div class="city" id="cityName">New York</div>
+        <div class="temp" id="tempDisplay">22°C</div>
+        <div class="desc" id="weatherDesc">Clear Sky</div>
+    </div>
+</div>
+
+<script>
+    const apiKey = 'YOUR_API_KEY_HERE'; // Replace with your OpenWeatherMap API Key
+    const searchBtn = document.getElementById('searchBtn');
+    const cityInput = document.getElementById('cityInput');
+
+    async function getWeather(city) {
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+        
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("City not found");
+            
+            const data = await response.json();
+            displayWeather(data);
+        } catch (error) {
+            showError();
+        }
+    }
+
+    function displayWeather(data) {
+        document.getElementById('errorMsg').style.display = 'none';
+        document.getElementById('weatherDisplay').style.display = 'block';
+        
+        document.getElementById('cityName').textContent = data.name;
+        document.getElementById('tempDisplay').textContent = `${Math.round(data.main.temp)}°C`;
+        document.getElementById('weatherDesc').textContent = data.weather[0].description;
+    }
+
+    function showError() {
+        document.getElementById('weatherDisplay').style.display = 'none';
+        document.getElementById('errorMsg').style.display = 'block';
+    }
+
+    searchBtn.addEventListener('click', () => {
+        if (cityInput.value) getWeather(cityInput.value);
+    });
+
+    cityInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && cityInput.value) getWeather(cityInput.value);
+    });
+</script>
+
+</body>
+</html>
